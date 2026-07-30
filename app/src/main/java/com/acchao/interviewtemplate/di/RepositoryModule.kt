@@ -1,11 +1,10 @@
 package com.acchao.interviewtemplate.di
 
-import android.content.Context
+import com.acchao.interviewtemplate.data.DefaultMainRepository
 import com.acchao.interviewtemplate.data.MainRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 
 @Module
@@ -13,8 +12,7 @@ import dagger.hilt.components.SingletonComponent
 class RepositoryModule {
 
     @Provides
-    fun provideMainRepository(@ApplicationContext appContext: Context): MainRepository {
-        // Leaving out appContext for now.
-        return MainRepository()
+    fun provideMainRepository(): MainRepository {
+        return DefaultMainRepository()
     }
 }

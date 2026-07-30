@@ -13,7 +13,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.acchao.interviewtemplate.ui.main.MainScreen
 import com.acchao.interviewtemplate.ui.theme.InterviewTemplateTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -25,6 +28,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             InterviewTemplateTheme {
+                val navController = rememberNavController()
                 Scaffold(
                     topBar = {
                         TopAppBar(
@@ -34,28 +38,23 @@ class MainActivity : ComponentActivity() {
                     },
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
-                    Greeting(
-                        name = "Andrew",
+                    NavHost(
+                        navController = navController,
+                        startDestination = Routes.ITEMS,
                         modifier = Modifier.padding(innerPadding)
-                    )
+                    ) {
+                        composable(Routes.ITEMS) {
+                            MainScreen()
+                        }
+                        // Add further destinations (e.g. an item detail) here.
+                    }
                 }
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "$name's interview template",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    InterviewTemplateTheme {
-        Greeting("Android")
-    }
+/** Navigation route keys. */
+private object Routes {
+    const val ITEMS = "items"
 }
