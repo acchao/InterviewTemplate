@@ -1,37 +1,40 @@
 [versions]
-agp = "8.9.2"
-kotlin = "2.1.0"
-coilCompose = "2.7.0"
-coreKtx = "1.15.0"
+agp = "9.5.3"
+# Kotlin 2.5.0 is out, but Hilt 2.61 cannot read its metadata yet
+# ("maximum supported version is 2.4.0"). Bump once Hilt supports it.
+kotlin = "2.4.21"
+ksp = "2.3.16"
+coil = "3.7.0"
+coreKtx = "1.20.0"
 junit = "4.13.2"
-junitVersion = "1.2.1"
-espressoCore = "3.6.1"
-lifecycleRuntimeKtx = "2.8.7"
-lifecycleViewModel = "2.8.7"
-activityCompose = "1.9.3"
-constraintLayout = "2.2.0"
-constraintLayoutCompose = "1.1.0"
-composeBom = "2024.12.01"
-datastore = "1.1.1"
-hilt = "2.53.1"
-hiltNavigationCompose = "1.2.0"
-retrofit = "2.11.0"
-jackson = "2.18.2"
-jacksonModule = "2.18.2"
-kotlinxJson = "1.7.3"
-navigation = "2.8.5"
-splashscreen = "1.0.1"
-coroutines = "1.9.0"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
+lifecycle = "2.11.1"
+activityCompose = "1.13.1"
+constraintLayout = "2.2.2"
+constraintLayoutCompose = "1.1.2"
+composeBom = "2026.12.00"
+datastore = "1.3.0"
+hilt = "2.61"
+androidxHilt = "1.4.0"
+retrofit = "3.0.0"
+jackson = "2.23.1"
+kotlinxJson = "1.13.0"
+navigation3 = "1.2.2"
+splashscreen = "1.2.0"
+coroutines = "1.11.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
-androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleViewModel" }
-androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
-androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleViewModel" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintLayout"}
 androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintLayoutCompose"}
@@ -49,25 +52,30 @@ androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-man
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-material = { group = "androidx.compose.material", name = "material" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
-androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation"}
-androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
+androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
+androidx-hilt-lifecycle-viewmodel-compose = { group = "androidx.hilt", name = "hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
 dagger-hilt = {group = "com.google.dagger", name= "hilt-android", version.ref = "hilt" }
 dagger-hilt-android-compiler = { group = "com.google.dagger", name="hilt-android-compiler", version.ref = "hilt" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref="retrofit" }
 retrofit-jackson = { group = "com.squareup.retrofit2", name = "converter-jackson", version.ref="retrofit" }
-jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind", version.ref="jackson" }
-jackson-core = { group = "com.fasterxml.jackson.core", name = "jackson-core", version.ref="jackson" }
-jackson-annotations = { group = "com.fasterxml.jackson.core", name = "jackson-annotations", version.ref="jackson" }
-jackson-csv = { group = "com.fasterxml.jackson.dataformat", name = "jackson-dataformat-csv", version.ref="jackson" }
-jackson-module-kotlin = { group = "com.fasterxml.jackson.module", name = "jackson-module-kotlin", version.ref="jacksonModule" }
+# Jackson versions come from the BOM (jackson-annotations no longer has a patch version).
+jackson-bom = { group = "com.fasterxml.jackson", name = "jackson-bom", version.ref = "jackson" }
+jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind" }
+jackson-core = { group = "com.fasterxml.jackson.core", name = "jackson-core" }
+jackson-annotations = { group = "com.fasterxml.jackson.core", name = "jackson-annotations" }
+jackson-csv = { group = "com.fasterxml.jackson.dataformat", name = "jackson-dataformat-csv" }
+jackson-module-kotlin = { group = "com.fasterxml.jackson.module", name = "jackson-module-kotlin" }
 kotlinx-serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref="kotlinxJson" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref="coroutines" }
 androidx-ui-viewbinding = { group = "androidx.compose.ui", name = "ui-viewbinding" }
 
 [plugins]
 
+# AGP 9 has built-in Kotlin support, so there is no org.jetbrains.kotlin.android
+# plugin any more; annotation processing goes through KSP instead of kapt.
 android-application = { id = "com.android.application", version.ref = "agp" }
-jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-jetbrains-kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt-plugin = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

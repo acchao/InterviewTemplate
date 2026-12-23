@@ -13,12 +13,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.acchao.interviewtemplate.ui.main.MainScreen
 import com.acchao.interviewtemplate.ui.theme.InterviewTemplateTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.serialization.Serializable
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -28,7 +32,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             InterviewTemplateTheme {
-                val navController = rememberNavController()
+                // The back stack is plain state that you own: push a key to
+                // navigate forward, remove the last one to go back.
+                val backStack = rememberNavBackStack(ItemList)
                 Scaffold(
                     topBar = {
                         TopAppBar(
@@ -38,23 +44,32 @@ class MainActivity : ComponentActivity() {
                     },
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = Routes.ITEMS,
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
-                        composable(Routes.ITEMS) {
-                            MainScreen()
+                    NavDisplay(
+                        backStack = backStack,
+                        onBack = { backStack.removeLastOrNull() },
+                        modifier = Modifier.padding(innerPadding),
+                        // Scope saved state and ViewModels to each entry, so
+                        // hiltViewModel() inside a screen is per-destination.
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator()
+                        ),
+                        entryProvider = entryProvider {
+                            entry<ItemList> {
+                                MainScreen()
+                            }
+                            // Add further destinations here, e.g.
+                            //   @Serializable data class ItemDetail(val id: Int) : NavKey
+                            //   entry<ItemDetail> { key -> DetailScreen(key.id) }
+                            // and navigate with backStack.add(ItemDetail(id)).
                         }
-                        // Add further destinations (e.g. an item detail) here.
-                    }
+                    )
                 }
             }
         }
     }
 }
 
-/** Navigation route keys. */
-private object Routes {
-    const val ITEMS = "items"
-}
+/** Navigation keys. Each destination is a serializable [NavKey]. */
+@Serializable
+data object ItemList : NavKey

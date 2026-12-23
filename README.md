@@ -7,12 +7,12 @@ vertical slice from data layer to a tested `ViewModel` to the screen.
 
 ## Stack
 
-- **Language / build:** Kotlin 2.1, AGP 8.9, Gradle 8.11, Java 17
-- **SDK:** `compileSdk`/`targetSdk` 36 (Android 16), `minSdk` 27
-- **UI:** Jetpack Compose (Material 3), Compose Navigation
-- **DI:** Hilt
-- **Networking / serialization:** Retrofit, Jackson, kotlinx-serialization
-- **Other:** DataStore, Coil
+- **Language / build:** Kotlin 2.4, AGP 9.5 (built-in Kotlin), Gradle 9.9, Java 17
+- **SDK:** `compileSdk` 37.2 / `targetSdk` 37 (Android 17), `minSdk` 27
+- **UI:** Jetpack Compose (Material 3), Navigation 3
+- **DI:** Hilt, processed with KSP
+- **Networking / serialization:** Retrofit 3, Jackson, kotlinx-serialization
+- **Other:** DataStore, Coil 3
 
 ## The example slice
 
@@ -27,7 +27,7 @@ A single feature, wired end to end, that you can copy and adapt:
 | State | `ui/main/MainUiState.kt` | `Loading` / `Success` / `Error`. |
 | ViewModel | `ui/main/MainViewModel.kt` | `@HiltViewModel`, exposes `StateFlow<MainUiState>`. |
 | UI | `ui/main/MainScreen.kt` | Collects state; renders spinner / list / retry. |
-| Navigation | `MainActivity.kt` | `NavHost` hosting the screen. |
+| Navigation | `MainActivity.kt` | Navigation 3 `NavDisplay` over a back stack of `NavKey`s. |
 | Test | `app/src/test/.../MainViewModelTest.kt` | Verifies success + error paths with a fake repository. |
 
 The repository returns sample data rather than hitting the network, so the app
@@ -41,5 +41,10 @@ runs offline and the test is deterministic. To go live, inject `ItemApi` into
 ./gradlew :app:testDebugUnitTest   # run unit tests
 ```
 
-Requires an Android SDK with API 36 installed and a `local.properties` pointing
-at it (`sdk.dir=...`, git-ignored).
+Requires JDK 17 or newer and an Android SDK with platform 37.2 (Android 17 QPR2),
+found through `ANDROID_HOME` or a git-ignored `local.properties`
+(`sdk.dir=...`). Gradle downloads the platform on first build if the SDK
+licenses are accepted.
+
+`AGENTS.md` describes this layout and the toolchain rules for AI coding
+assistants; `CLAUDE.md` just imports it.
