@@ -1,17 +1,19 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
 android {
     namespace = "com.acchao.interviewtemplate"
-    compileSdk = 36
+    // Android 17 QPR2. Current Compose and AndroidX releases require 37.1+.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.acchao.interviewtemplate"
         minSdk = 27
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -30,12 +32,11 @@ android {
             )
         }
     }
+    // Built-in Kotlin takes its JVM target from here, so there is no separate
+    // kotlinOptions / compilerOptions block.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
     }
     buildFeatures {
         compose = true
