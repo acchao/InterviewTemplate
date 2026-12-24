@@ -47,9 +47,19 @@ repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || {
   exit 1
 }
 
-# The tier branch must exist.
-if ! git -C "$repo_root" rev-parse --verify --quiet "$branch" >/dev/null; then
-  echo "error: branch '$branch' not found in $repo_root" >&2
+# Resolve the tier branch. Prefer a local branch; fall back to the remote-
+# tracking one, because a fresh clone only has origin/scaffold/* and no local
+# tier branches.
+ref=""
+for candidate in "refs/heads/$branch" "refs/remotes/origin/$branch"; do
+  if git -C "$repo_root" rev-parse --verify --quiet "$candidate^{commit}" >/dev/null; then
+    ref="$candidate"
+    break
+  fi
+done
+if [ -z "$ref" ]; then
+  echo "error: branch '$branch' not found locally or on origin in $repo_root" >&2
+  echo "       (try: git fetch origin)" >&2
   exit 1
 fi
 
@@ -63,7 +73,7 @@ mkdir -p "$dest"
 
 # Snapshot the branch's tracked files only (git archive carries no .git dir and
 # no history), then initialize a clean repo with one commit.
-git -C "$repo_root" archive --format=tar "$branch" | tar -x -C "$dest"
+git -C "$repo_root" archive --format=tar "$ref" | tar -x -C "$dest"
 git -C "$dest" init -q
 git -C "$dest" add -A
 git -C "$dest" \
@@ -71,5 +81,5 @@ git -C "$dest" \
   -c user.email="noreply@example.com" \
   commit -q -m "Initial commit"
 
-echo "Exported '$branch' -> $dest"
+echo "Exported '$branch' (${ref#refs/}) -> $dest"
 echo "  standalone repo, single commit, no other tiers are discoverable."
